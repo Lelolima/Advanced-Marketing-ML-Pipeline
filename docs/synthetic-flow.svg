@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 326" role="img" aria-labelledby="title desc">
+<title id="title">Fluxo de demonstração de aprendizado em marketing</title>
+<desc id="desc">Dados sintéticos reproduzíveis, treino isolado e avaliação reservada, com relatório HTML.</desc>
+<style>
+text{font:19px system-ui;fill:#effaff}.head{font-size:36px;font-weight:700}.sub{font-size:17px}.card{fill:#24395a;stroke:#a0e0ff;stroke-width:2}
+.step{animation:pulse 6s infinite}.s2{animation-delay:2s}.s3{animation-delay:4s}
+@keyframes pulse{0%,25%{opacity:1}35%,100%{opacity:.65}} @media(prefers-reduced-motion:reduce){.step{animation:none}}
+</style>
+<rect width="900" height="326" rx="28" fill="#131e35"/>
+<text class="head" x="36" y="68">Marketing ML • avaliação sintética</text>
+<text class="sub" x="38" y="102">Semente fixa, pré-processamento treinado por fold e conjunto reservado.</text>
+<g class="step"><rect class="card" x="36" y="146" width="255" height="113" rx="16"/><text x="55" y="191">01 / Dados simulados</text><text class="sub" x="55" y="222">Sem PII ou fontes externas</text></g>
+<g class="step s2"><rect class="card" x="322" y="146" width="255" height="113" rx="16"/><text x="341" y="191">02 / Treino estratificado</text><text class="sub" x="341" y="222">Corte e SMOTE no fold</text></g>
+<g class="step s3"><rect class="card" x="608" y="146" width="255" height="113" rx="16"/><text x="627" y="191">03 / Teste reservado</text><text class="sub" x="627" y="222">Relatório HTML local</text></g>
+<text class="sub" x="38" y="294">Diagrama ilustrativo • abra o relatório gerado para explorar as métricas.</text>
+</svg>

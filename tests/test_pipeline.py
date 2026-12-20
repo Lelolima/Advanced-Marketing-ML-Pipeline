@@ -18,7 +18,7 @@ def ml(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("MLFLOW_TRACKING_URI", "sqlite:///" + (tmp_path / "mlflow.db").as_posix())
     mod = _load_module()
-    return mod.EnhancedMarketingML(log_path=str(tmp_path / "test.log"))
+    return mod.EnhancedMarketingML(log_path=str(tmp_path / "test.log"), quick=True)
 
 
 def test_modulo_compila():
@@ -43,7 +43,7 @@ def test_preprocessador_aceita_sklearn_atual(ml):
 def test_validacao_rejeita_nulos(ml):
     import pandas as pd
 
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError, match="nulos"):
         ml.validar_dados(pd.DataFrame({"idade": [20, None]}))
 
 
@@ -54,7 +54,7 @@ def test_treino_e_avaliacao_ponta_a_ponta(ml):
     assert metricas["value_prediction_mse"] >= 0
     assert -1.0 <= metricas["silhouette_score"] <= 1.0
     aval = ml.avaliar_modelo()
-    assert 0.0 <= aval["cv_f1_mean"] <= 1.0
+    assert 0.0 <= aval["cv_f1_selection"] <= 1.0
     fi = aval["feature_importance"]
     assert len(fi) > 0 and {"feature", "importance"} <= set(fi.columns)
 
@@ -64,3 +64,35 @@ def test_modelo_de_valor_nao_usa_o_proprio_alvo(ml):
     ml.treinar_modelos()
     nomes = ml.models["value"].named_steps["preprocessor"].get_feature_names_out()
     assert not any("valor_interesse" in n for n in nomes)
+
+def test_clip_bounds_are_fitted_only_on_train():
+    import pandas as pd
+
+    clipper = _load_module().IQRClipper().fit(pd.DataFrame({"sinal": [0, 1, 2, 3]}))
+    assert clipper.transform(pd.DataFrame({"sinal": [1000]}))["sinal"].tolist() == [4.5]
+
+
+def test_synthetic_data_replays_identically_without_global_rng(ml):
+    import numpy as np
+    import pandas as pd
+
+    sample = ml.criar_dados_avancados(200)
+    np.random.seed(19)
+    expected = np.random.random()
+    np.random.seed(19)
+    regenerated = ml.criar_dados_avancados(200)
+    assert np.random.random() == expected
+    pd.testing.assert_frame_equal(sample, regenerated)
+
+
+def test_generator_score_not_used_as_input(ml):
+    ml.criar_dados_avancados(100)
+    features, *targets = ml.preprocessar_dados()
+    assert "engagement_score" not in features.columns
+
+
+def test_validacao_rejeita_numero_infinito(ml):
+    import pandas as pd
+
+    with pytest.raises(ValueError, match="não finitos"):
+        ml.validar_dados(pd.DataFrame({"metrica": [float("inf")]}))
